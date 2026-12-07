@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small Business Toolkit</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fa;
+  color: #18243a;
+  margin: 0;
+}
+header {
+  background: #14263d;
+  color: white;
+  padding: 35px;
+  text-align: center;
+}
+main {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 20px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000010;
+}
+input, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+button {
+  background: #2458a6;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.result {
+  font-weight: bold;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #666;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Small Business Toolkit</h1>
+  <p>Free financial tools for independent businesses.</p>
+</header>
+
+<main>
+<div class="grid">
+
+<section class="card">
+<h2>Financial Dashboard</h2>
+<label for="revenue">Total revenue</label>
+<input id="revenue" type="number" min="0">
+<label for="expenses">Total expenses</label>
+<input id="expenses" type="number" min="0">
+<button onclick="profit()">Calculate profit</button>
+<p class="result" id="profitResult"></p>
+</section>
+
+<section class="card">
+<h2>Pricing Calculator</h2>
+<label for="cost">Product cost</label>
+<input id="cost" type="number" min="0">
+<label for="margin">Desired profit margin (%)</label>
+<input id="margin" type="number" min="0" max="99.99">
+<button onclick="pricing()">Calculate price</button>
+<p class="result" id="priceResult"></p>
+</section>
+
+<section class="card">
+<h2>Break-even Calculator</h2>
+<label for="fixed">Fixed costs</label>
+<input id="fixed" type="number" min="0">
+<label for="selling">Selling price per unit</label>
+<input id="selling" type="number" min="0">
+<label for="variable">Variable cost per unit</label>
+<input id="variable" type="number" min="0">
+<button onclick="breakeven()">Calculate break-even</button>
+<p class="result" id="breakResult"></p>
+</section>
+
+<section class="card">
+<h2>Growth Calculator</h2>
+<label for="previous">Previous period revenue</label>
+<input id="previous" type="number" min="0">
+<label for="current">Current period revenue</label>
+<input id="current" type="number" min="0">
+<button onclick="growth()">Calculate growth</button>
+<p class="result" id="growthResult"></p>
+</section>
+
+</div>
+</main>
+
+<footer>
+Open-source Small Business Toolkit | MIT License
+</footer>
+
+<script>
+function val(id) {
+  const input = document.getElementById(id);
+  return input.value.trim() === "" ? NaN : Number(input.value);
+}
+
+function show(id, message) {
+  document.getElementById(id).textContent = message;
+}
+
+function valid(...values) {
+  return values.every(v => Number.isFinite(v) && v >= 0);
+}
+
+function profit() {
+  let r = val("revenue"), e = val("expenses");
+  if (!valid(r,e))
+    return show("profitResult","Enter valid amounts.");
+  let p = r-e;
+  show("profitResult",
+    "Net profit: " + p.toFixed(2) +
+    "\nProfit margin: " +
+    (r > 0 ? (p/r*100).toFixed(2)+"%" : "N/A"));
+}
+
+function pricing() {
+  let c = val("cost"), m = val("margin");
+  if (!valid(c,m) || m >= 100)
+    return show("priceResult","Enter a valid cost and margin below 100%.");
+  show("priceResult",
+    "Recommended price: " + (c/(1-m/100)).toFixed(2));
+}
+
+function breakeven() {
+  let f = val("fixed"), s = val("selling"),
+      v = val("variable");
+  if (!valid(f,s,v) || s <= v)
+    return show("breakResult","Selling price must exceed variable cost.");
+  show("breakResult",
+    "Break-even units: " + Math.ceil(f/(s-v)));
+}
+
+function growth() {
+  let p = val("previous"), c = val("current");
+  if (!valid(p,c) || p === 0)
+    return show("growthResult","Enter valid amounts with previous revenue above zero.");
+  show("growthResult",
+    "Revenue growth: " + ((c-p)/p*100).toFixed(2)+"%");
+}
+</script>
+
+</body>
+</html>
